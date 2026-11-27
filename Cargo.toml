@@ -1,0 +1,15 @@
+[package]
+name = "ducky-cli"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = "0.4.45"
+clap = { version = "4.6.10", features = ["derive"] }
+console = "0.16.6"
+dialoguer = "0.12.0"
+dirs = "7.0.0"
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.3"
+walkdir = "2.5.1"
