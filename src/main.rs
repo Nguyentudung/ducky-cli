@@ -1,12 +1,12 @@
-use clap::Parser;
+use crossterm::event;
 
-#[derive(Debug, Parser)]
-struct Args {
-    name: String,
-}
-
-fn main() {
-    let args = Args::parse();
-
-    println!("Hello {}", args.name);
+fn main() -> std::io::Result<()> {
+    ratatui::run(|mut terminal| {
+        loop {
+            terminal.draw(|frame| frame.render_widget("hello world", frame.area()))?;
+            if event::read()?.is_key_press() {
+                break Ok(());
+            }
+        }
+    })
 }
