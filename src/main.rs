@@ -3,6 +3,7 @@ use ratatui::{
     DefaultTerminal, Frame,
     layout::*,
     style::{Color, Style},
+    text::{Line, Text},
     widgets::{Block, BorderType, Paragraph},
 };
 
@@ -21,9 +22,10 @@ fn main() -> std::io::Result<()> {
 
 fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     let mut count: i32 = 0;
+    let current_dir = std::env::current_dir()?;
     loop {
         // Vẽ UI mỗi frame
-        terminal.draw(|frame| render(frame, count))?;
+        terminal.draw(|frame| render(frame, count, &current_dir))?;
 
         // Chờ phím, bấm phím bất kỳ thì thoát
         if let Event::Key(key) = event::read()? {
@@ -35,18 +37,27 @@ fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     }
 }
 
-fn render(frame: &mut Frame, count: i32) {
+fn render(frame: &mut Frame, count: i32, current_dir: &std::path::Path) {
     let [header, body, footer] = Layout::vertical([
         Constraint::Length(6),
         Constraint::Length(6),
-        Constraint::Fill(1),
+        Constraint::Min(3),
     ])
     .areas(frame.area());
 
+    let _version = env!("CARGO_PKG_VERSION");
+    let current_dir = current_dir.display().to_string();
     let header_block = Block::bordered()
         .border_type(BorderType::Rounded)
         .title("Header");
-    frame.render_widget(header_block, header);
+    let header_content = Paragraph::new(Text::from(vec![
+        Line::from("Ducky CLI"),
+        Line::from(format!("Version: {}", &_version)),
+        Line::from(current_dir),
+    ]))
+    .block(header_block)
+    .alignment(Alignment::Center);
+    frame.render_widget(header_content, header);
 
     let body_block = Block::bordered()
         .border_type(BorderType::Rounded)
