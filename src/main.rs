@@ -46,7 +46,7 @@ fn render(frame: &mut Frame, count: i32, current_dir: &std::path::Path) {
     .areas(frame.area());
 
     let _version = env!("CARGO_PKG_VERSION");
-    let current_dir = current_dir.display().to_string();
+    let current_dir = shorten_path(&current_dir);
     let header_block = Block::bordered()
         .border_type(BorderType::Rounded)
         .title("Header");
@@ -70,4 +70,19 @@ fn render(frame: &mut Frame, count: i32, current_dir: &std::path::Path) {
         .title("Footer");
     let footer_content = Paragraph::new(count.to_string()).block(footer_block);
     frame.render_widget(footer_content, footer);
+}
+
+fn shorten_path(path: &std::path::Path) -> String {
+    let Some(home) = dirs::home_dir() else {
+        return path.display().to_string();
+    };
+
+    if path == home {
+        return "~".to_string();
+    }
+
+    match path.strip_prefix(&home) {
+        Ok(relative) => format!("~/{}", relative.display()),
+        Err(_) => path.display().to_string(),
+    }
 }
